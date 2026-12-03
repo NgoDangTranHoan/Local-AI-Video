@@ -1,0 +1,11 @@
+{
+  "ltx_repo": "models/LTX-Video",
+  "ltx_python": ".venvs/ltx/Scripts/python.exe",
+  "vieneu_repo": "models/VieNeu-TTS",
+  "vieneu_python": ".venvs/vieneu/Scripts/python.exe",
+  "musetalk_repo": "models/MuseTalk",
+  "musetalk_python": ".venvs/musetalk/Scripts/python.exe",
+  "musetalk_version": "v15",
+  "ffmpeg_bin": "tools/ffmpeg/bin",
+  "max_video_seconds": 30
+}

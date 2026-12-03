@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fc">
+  <title>Local Video Studio</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182236;
+      --muted: #6f7b90;
+      --line: #e5e9f1;
+      --blue: #465cff;
+      --blue-dark: #3448e8;
+      --mint: #35c6a3;
+      --panel: rgba(255,255,255,.9);
+      --shadow: 0 22px 70px rgba(31, 48, 86, .09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background: radial-gradient(ellipse at 8% 0%, rgba(100,119,255,.12), transparent 36%),
+                  radial-gradient(ellipse at 95% 12%, rgba(60,210,174,.12), transparent 30%), #f5f7fc;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button, input, textarea, select { font: inherit; }
+    .shell { width: min(1180px, calc(100% - 36px)); margin: 0 auto; padding: 25px 0 60px; }
+    header { display:flex; align-items:center; justify-content:space-between; margin-bottom:44px; }
+    .brand { display:flex; gap:12px; align-items:center; font-weight:750; letter-spacing:-.03em; font-size:17px; }
+    .brand-mark { width:40px; height:40px; border-radius:14px; color:#fff; display:grid; place-items:center;
+      background:linear-gradient(145deg,#7181ff,#3f51ee); box-shadow:0 8px 18px rgba(70,92,255,.26); }
+    .brand-mark svg { width:21px; }
+    .local-pill { border:1px solid #dce3ef; background:rgba(255,255,255,.72); color:#637087; border-radius:99px; padding:8px 12px; font-size:12px; font-weight:650; display:flex; gap:8px; align-items:center; }
+    .local-dot { width:7px; height:7px; border-radius:50%; background:#33bf98; box-shadow:0 0 0 4px rgba(51,191,152,.12); }
+    .intro { margin-bottom:25px; }
+    .eyebrow { color:#5364ec; font-size:11px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; margin-bottom:11px; }
+    h1 { margin:0; font-size:clamp(30px,4vw,45px); letter-spacing:-.055em; line-height:1.1; }
+    .subtitle { color:var(--muted); margin:12px 0 0; max-width:700px; font-size:15px; line-height:1.65; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr); gap:20px; align-items:start; }
+    .card { background:var(--panel); border:1px solid rgba(222,228,239,.9); box-shadow:var(--shadow); border-radius:20px; overflow:hidden; backdrop-filter:blur(18px); }
+    .card-head { padding:21px 23px 17px; border-bottom:1px solid #edf0f5; display:flex; justify-content:space-between; align-items:center; }
+    .card-head h2 { font-size:15px; margin:0; letter-spacing:-.02em; }
+    .card-head p { color:#8792a5; font-size:12px; margin:4px 0 0; }
+    .step-number { width:29px; height:29px; border-radius:10px; display:grid; place-items:center; color:#5161ec; background:#eff1ff; font-weight:750; font-size:12px; }
+    .card-body { padding:22px 23px 24px; }
+    .field { margin-bottom:19px; }
+    .label-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    label { display:block; font-size:12px; font-weight:700; color:#354159; }
+    .hint { color:#97a1b1; font-size:11px; }
+    .dropzone { min-height:160px; border:1.5px dashed #cbd3e3; background:#fafbfe; border-radius:15px; display:grid; place-items:center; cursor:pointer; overflow:hidden; transition:.2s; position:relative; }
+    .dropzone:hover, .dropzone.drag { border-color:#7582ff; background:#f5f6ff; }
+    .dropzone input { display:none; }
+    .upload-copy { text-align:center; padding:20px; color:#68748b; font-size:12px; line-height:1.6; }
+    .upload-icon { width:38px; height:38px; display:grid; place-items:center; color:#5364ec; background:#eef0ff; border-radius:13px; margin:0 auto 9px; }
+    .upload-icon svg { width:19px; height:19px; }
+    .upload-copy strong { color:#37445e; font-size:13px; display:block; margin-bottom:2px; }
+    #imagePreview { display:none; width:100%; max-height:300px; object-fit:contain; background:#f0f2f7; }
+    .scene-picker { width:100%; padding:10px; border:1px solid #dfe4ee; border-radius:11px; background:#fff; color:var(--muted); font-size:12px; }
+    .scene-preview { display:none; width:100%; max-height:220px; margin-top:9px; object-fit:contain; background:#f0f2f7; border-radius:10px; }
+    .scale-row { display:grid; grid-template-columns:1fr 48px; align-items:center; gap:12px; }
+    input[type="range"] { width:100%; accent-color:var(--blue); }
+    .scale-value { color:var(--blue-dark); font-size:12px; font-weight:750; text-align:right; }
+    textarea, select, input[type="number"] { width:100%; color:var(--ink); border:1px solid #dfe4ee; background:#fff; border-radius:11px; outline:none; transition:border-color .16s, box-shadow .16s; }
+    textarea { resize:vertical; min-height:88px; padding:12px 13px; line-height:1.55; font-size:13px; }
+    textarea:focus, select:focus, input:focus { border-color:#7380ff; box-shadow:0 0 0 3px rgba(83,100,236,.1); }
+    select, input[type="number"] { height:42px; padding:0 12px; font-size:13px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .optional { color:#9aa4b3; font-weight:500; }
+    .split-row { display:flex; align-items:center; gap:10px; margin-top:8px; }
+    .split-button { border:0; padding:0; background:none; color:#5364ec; cursor:pointer; font-size:11px; font-weight:700; }
+    .right-stack { display:grid; gap:18px; }
+    .workflow { padding:17px 20px 18px; }
+    .workflow-title { display:flex; justify-content:space-between; align-items:center; margin:0 0 14px; }
+    .workflow-title h2 { margin:0; font-size:14px; letter-spacing:-.02em; }
+    .workflow-title span { color:#9aa4b3; font-size:10px; letter-spacing:.1em; font-weight:750; text-transform:uppercase; }
+    .flow-list { display:grid; gap:0; }
+    .flow-step { display:grid; grid-template-columns:30px 1fr auto; gap:11px; align-items:center; padding:11px 0; position:relative; }
+    .flow-step:not(:last-child)::after { content:""; position:absolute; left:14px; top:40px; bottom:-6px; width:1px; background:#e4e8f0; }
+    .flow-icon { z-index:1; background:#f1f3f8; width:29px; height:29px; display:grid; place-items:center; color:#65718a; border-radius:10px; }
+    .flow-icon svg { width:15px; height:15px; }
+    .flow-text strong { display:block; font-size:12px; font-weight:700; }
+    .flow-text small { display:block; margin-top:3px; font-size:10px; color:#9aa4b3; }
+    .flow-tag { color:#929daf; font-size:10px; }
+    .flow-step.active .flow-icon { background:#edf0ff; color:#4b5eff; }
+    .flow-step.active .flow-tag { color:#4b5eff; font-weight:700; }
+    .flow-step.done .flow-icon { background:#e9f8f3; color:#17a983; }
+    .status-card { padding:17px 20px; }
+    .status-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .status-head h2 { margin:0; font-size:13px; }
+    .status-head button { border:0; background:none; color:#6572eb; cursor:pointer; font-size:11px; font-weight:650; }
+    .component-list { display:grid; gap:7px; }
+    .component { display:flex; justify-content:space-between; gap:14px; align-items:center; padding:9px 10px; border-radius:10px; background:#f8f9fc; font-size:11px; }
+    .component strong { font-size:11px; font-weight:650; }
+    .component span { color:#8e99ab; font-size:10px; text-align:right; }
+    .component .ok { color:#139675; }.component .missing { color:#d08126; }.component .download-on-first-use { color:#6572eb; }
+    .render-button { width:100%; height:49px; border:0; cursor:pointer; border-radius:13px; background:linear-gradient(100deg,#4a5cff,#6978ff); box-shadow:0 10px 22px rgba(70,92,255,.23); color:#fff; font-weight:750; font-size:13px; transition:transform .15s, box-shadow .15s; display:flex; justify-content:center; align-items:center; gap:9px; }
+    .render-button:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 13px 27px rgba(70,92,255,.3); }
+    .render-button:disabled { cursor:not-allowed; opacity:.55; box-shadow:none; }
+    .render-button svg { width:16px; }
+    .tiny-note { color:#9aa4b3; font-size:10px; line-height:1.55; margin:9px 2px 0; text-align:center; }
+    .notice { display:none; padding:11px 13px; background:#fff6e8; color:#8c5b13; border:1px solid #f2dfbd; border-radius:11px; font-size:11px; line-height:1.5; white-space:pre-line; margin-bottom:13px; }
+    .job-card { display:none; padding:18px 20px; }
+    .job-top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+    .job-top h2 { font-size:13px; margin:0; }
+    .job-state { color:#68758b; font-size:11px; margin-top:5px; }
+    .percent { color:#5262ec; font-size:12px; font-weight:750; }
+    .progress { height:6px; background:#edf0f6; border-radius:99px; overflow:hidden; margin:15px 0 12px; }
+    .progress div { height:100%; width:0; background:linear-gradient(90deg,#4a5cff,#49c7a5); border-radius:inherit; transition:width .35s; }
+    .message { color:#7c8799; font-size:11px; line-height:1.5; min-height:18px; }
+    .logs { max-height:116px; overflow:auto; margin-top:10px; padding:9px 10px; border-radius:9px; background:#f7f8fb; color:#778399; font:10px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; white-space:pre-wrap; }
+    .result-card { display:none; padding:17px 20px 19px; }
+    .result-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .result-head h2 { margin:0; font-size:13px; }
+    .result-video { display:block; width:100%; border-radius:11px; background:#0c1019; max-height:350px; }
+    .result-actions { display:flex; gap:8px; margin-top:11px; }
+    .secondary-link { text-decoration:none; display:flex; align-items:center; justify-content:center; flex:1; border:1px solid #dfe4ee; border-radius:10px; color:#46536c; background:#fff; height:38px; font-size:11px; font-weight:700; }
+    .secondary-link.primary { color:#fff; border-color:#465cff; background:#465cff; }
+    .error { color:#b64242 !important; }
+    footer { color:#a0a8b7; text-align:center; margin-top:28px; font-size:10px; }
+    @media(max-width:850px) { .layout { grid-template-columns:1fr; } header { margin-bottom:32px; } }
+    @media(max-width:520px) { .shell { width:calc(100% - 22px); padding-top:15px; } .card-head,.card-body { padding-left:16px; padding-right:16px; } .two-col { grid-template-columns:1fr; gap:0; } .local-pill { font-size:10px; padding:7px 9px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8.3A2.3 2.3 0 0 1 6.3 6h11.4A2.3 2.3 0 0 1 20 8.3v7.4a2.3 2.3 0 0 1-2.3 2.3H6.3A2.3 2.3 0 0 1 4 15.7V8.3Z" stroke="currentColor" stroke-width="1.8"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg></div>
+        <span>Local Video Studio</span>
+      </div>
+      <div class="local-pill"><i class="local-dot"></i> Xử lý trên máy của bạn</div>
+    </header>
+
+    <section class="intro">
+      <div class="eyebrow">AI video · Vietnamese voice</div>
+      <h1>Biến ảnh thành người kể chuyện.</h1>
+      <p class="subtitle">Tạo chuyển động từ một bức ảnh, đọc lời thoại bằng giọng Việt 48 kHz, rồi đồng bộ khẩu hình thành video MP4 ngay trên máy.</p>
+    </section>
+
+    <main class="layout">
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Tạo video mới</h2><p>Thêm ảnh và prompt; ứng dụng tách lời thoại trước khi chạy model.</p></div>
+          <div class="step-number">01</div>
+        </div>
+        <form id="renderForm" class="card-body">
+          <div class="field">
+            <div class="label-row"><label for="imageInput">Ảnh nhân vật</label><span class="hint">PNG · JPG · WebP · tối đa 25 MB</span></div>
+            <label class="dropzone" id="dropzone" for="imageInput">
+              <input id="imageInput" name="image" type="file" accept="image/png,image/jpeg,image/webp" required>
+              <div class="upload-copy" id="uploadCopy">
+                <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <strong>Kéo ảnh vào đây hoặc nhấn để chọn</strong>Chọn ảnh thấy rõ mặt để lip-sync chính xác hơn.
+              </div>
+              <img id="imagePreview" alt="Ảnh nhân vật xem trước">
+            </label>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="sceneInput">Ảnh bối cảnh <span class="optional">(tùy chọn)</span></label><span class="hint">PNG · JPG · WebP · tối đa 25 MB</span></div>
+            <input class="scene-picker" id="sceneInput" name="scene" type="file" accept="image/png,image/jpeg,image/webp">
+            <div class="hint">PNG nhân vật có nền trong suốt cho mép ghép đẹp nhất. Ảnh nền thường sẽ được tách tự động; nền đơn giản, tương phản sẽ cho kết quả tốt hơn. LTX dùng ảnh ghép làm khung đầu nên có thể làm biến đổi nhẹ cảnh nền.</div>
+            <img class="scene-preview" id="scenePreview" alt="Ảnh bối cảnh xem trước">
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="characterScale">Kích thước robot</label><span class="hint">So với cỡ tự động</span></div>
+            <div class="scale-row"><input id="characterScale" name="character_scale" type="range" min="25" max="100" step="5" value="60"><output class="scale-value" id="characterScaleValue">60%</output></div>
+            <div class="hint">Áp dụng khi có ảnh bối cảnh riêng. Mặc định 60% giữ robot đủ rõ và vẫn lộ nhiều phong cảnh; thử 50–55% nếu muốn robot nhỏ hơn. LTX có thể tự đổi khung hình ở các frame sau, nên dùng prompt wide/full-body và không zoom.</div>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="promptText">Prompt tổng</label><span class="hint">Có thể ghi “Robot nói: …”</span></div>
+            <textarea id="promptText" name="prompt_text" placeholder="Robot nói: “Xin chào các bạn, hôm nay chúng ta cùng khám phá một điều thú vị...”&#10;A friendly robot keeps an upright, balanced posture, shifts its weight gently, takes one small in-place step and returns to center, then alternates relaxed hand gestures and small nods. The camera follows with a level horizon; clouds drift, water ripples, and leaves sway."></textarea>
+            <div class="split-row"><button id="splitPrompt" class="split-button" type="button">Tách lời thoại từ prompt</button><span id="splitStatus" class="hint">Phần sau nhãn “nói:” sẽ vào TTS.</span></div>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="narration">Lời thoại</label><span class="hint">Có thể chỉnh sau khi tách · VieNeu-TTS</span></div>
+            <textarea id="narration" name="narration" placeholder="Xin chào các bạn, hôm nay chúng ta cùng khám phá một điều thú vị..."></textarea>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="motionPrompt">Prompt chuyển động</label><span class="hint">Có thể chỉnh sau khi tách · LTX-Video</span></div>
+            <textarea id="motionPrompt" name="motion_prompt" placeholder="A friendly robot keeps an upright, balanced posture with its head centered over its torso and neck aligned. It shifts its weight gently, takes one small in-place step and returns to center, alternates relaxed open-palm gestures at chest height, and gives small natural nods. Avoid a sustained one-sided lean. The camera follows with a level horizon; lake water ripples, clouds drift, and nearby flowers and leaves sway. Preserve the robot design in one continuous shot."></textarea>
+            <div class="hint">Mô tả 2–3 động tác cụ thể theo thứ tự; thêm tư thế cân bằng và cổ thẳng để tránh dáng nghiêng cứng. Giữ nhân vật trong khung hình.</div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <div class="label-row"><label for="voice">Giọng đọc</label></div>
+              <select id="voice" name="voice">
+                <option>Hải Đăng</option><option>Mai Anh</option><option>Trúc Ly</option><option>Thiện Minh</option>
+                <option>Thùy Dung</option><option>Phạm Tuyên</option><option>Xuân Vĩnh</option><option>Ngọc Huyền</option>
+                <option>Adam bựa</option><option>Quang Sơn</option><option>Ngọc Trân</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="label-row"><label for="resolution">Độ phân giải</label><span class="hint">RTX 4060</span></div>
+              <select id="resolution" name="resolution"><option value="768x512">768 × 512 · cân bằng</option><option value="640x384">640 × 384 · nhanh hơn</option><option value="1280x720">1280 × 720 · AI 720p (nặng)</option></select>
+              <div class="hint">AI 720p tăng tải GPU đáng kể. RTX 4060 8 GB có thể thiếu VRAM với lời thoại dài; nếu job báo CUDA out of memory, dùng 768 × 512.</div>
+            </div>
+          </div>
+          <div id="notice" class="notice"></div>
+          <button id="renderButton" class="render-button" type="submit">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg>
+            Tạo video
+          </button>
+          <p class="tiny-note">Video được dựng theo độ dài lời thoại. Lần đầu chạy có thể tải trọng số model từ Hugging Face.</p>
+        </form>
+      </section>
+
+      <div class="right-stack">
+        <section class="card workflow">
+          <div class="workflow-title"><h2>Luồng xử lý</h2><span>Local pipeline</span></div>
+          <div class="flow-list" id="flowList">
+            <div class="flow-step" data-stage="voice"><div class="flow-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-6 8a6 6 0 0 0 12 0M12 17v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><div class="flow-text"><strong>VieNeu-TTS v3 Turbo</strong><small>Văn bản → voice.wav · 48 kHz</small></div><span class="flow-tag">Giọng Việt</span></div>
+            <div class="flow-step" data-stage="video"><div class="flow-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg></div><div class="flow-text"><strong>LTX-Video 2B · FP8</strong><small>Ảnh + prompt → hình chuyển động</small></div><span class="flow-tag">RTX 4060</span></div>
+            <div class="flow-step" data-stage="lipsync"><div class="flow-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5c-4 0-6.5 3-6.5 7.2 0 3.7 2.5 6.8 6.5 6.8s6.5-3.1 6.5-6.8c0-4.2-2.5-7.2-6.5-7.2Z" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 12.5c1 .9 2.1 1.3 3.5 1.3s2.5-.4 3.5-1.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 17.5V21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div><div class="flow-text"><strong>Robot: giữ miệng gốc · Người: MuseTalk</strong><small>Khẩu hình robot theo vùng miệng nhận diện</small></div><span class="flow-tag">Lip-sync</span></div>
+            <div class="flow-step" data-stage="mux"><div class="flow-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5h16M4 12h16M4 16.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="7.5" r="1.5" fill="currentColor"/><circle cx="16" cy="16.5" r="1.5" fill="currentColor"/></svg></div><div class="flow-text"><strong>FFmpeg</strong><small>Ghép tiếng và xuất FINAL.mp4</small></div><span class="flow-tag">CPU</span></div>
+          </div>
+        </section>
+
+        <section class="card status-card">
+          <div class="status-head"><h2>Thành phần cục bộ</h2><button type="button" id="refreshStatus">Làm mới</button></div>
+          <div id="componentList" class="component-list"><div class="component"><strong>Đang kiểm tra…</strong><span> </span></div></div>
+        </section>
+
+        <section class="card job-card" id="jobCard" aria-live="polite">
+          <div class="job-top"><div><h2 id="jobTitle">Đang dựng video</h2><div id="jobState" class="job-state">Đang khởi tạo</div></div><span id="percent" class="percent">0%</span></div>
+          <div class="progress"><div id="progressFill"></div></div>
+          <div id="jobMessage" class="message"></div>
+          <div id="logs" class="logs"></div>
+        </section>
+
+        <section class="card result-card" id="resultCard">
+          <div class="result-head"><h2>Video hoàn tất</h2><span class="flow-tag">FINAL.mp4</span></div>
+          <video id="resultVideo" class="result-video" controls playsinline></video>
+          <div class="result-actions"><a id="downloadVideo" class="secondary-link primary" download="FINAL.mp4">Tải FINAL.mp4</a><a id="downloadAudio" class="secondary-link" download="voice.wav">Nghe voice.wav</a></div>
+        </section>
+      </div>
+    </main>
+    <footer>LTX-Video · VieNeu-TTS · MuseTalk · FFmpeg</footer>
+  </div>
+  <script>
+    const form = document.getElementById('renderForm');
+    const imageInput = document.getElementById('imageInput');
+    const sceneInput = document.getElementById('sceneInput');
+    const scenePreview = document.getElementById('scenePreview');
+    const characterScale = document.getElementById('characterScale');
+    const characterScaleValue = document.getElementById('characterScaleValue');
+    const dropzone = document.getElementById('dropzone');
+    const preview = document.getElementById('imagePreview');
+    const uploadCopy = document.getElementById('uploadCopy');
+    const renderButton = document.getElementById('renderButton');
+    const notice = document.getElementById('notice');
+    const jobCard = document.getElementById('jobCard');
+    const resultCard = document.getElementById('resultCard');
+    let pollTimer = null;
+
+    function splitPromptFromText() {
+      const source = document.getElementById('promptText').value.trim();
+      const pattern = /(?:nói(?:\s+rằng)?|đọc|lời\s+thoại|dialogue|says?|speaks?)\s*[:：]\s*(?:"([^"\r\n]+)"|“([^”\r\n]+)”|'([^'\r\n]+)'|‘([^’\r\n]+)’|([^\r\n]+))/i;
+      const match = pattern.exec(source);
+      const status = document.getElementById('splitStatus');
+      if (!match) {
+        status.textContent = 'Chưa tìm thấy nhãn “nói:”; có thể điền hai ô bên dưới trực tiếp.';
+        status.classList.add('error');
+        return;
+      }
+      const speech = match.slice(1).find(value => value !== undefined)?.trim() || '';
+      const motion = `${source.slice(0, match.index)} ${source.slice(match.index + match[0].length)}`
+        .replace(/^[\s,;—–-]+|[\s,;—–-]+$/g, '');
+      const escapedSpeech = speech.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const cleanedMotion = (escapedSpeech ? motion.replace(new RegExp(escapedSpeech, 'i'), ' ') : motion)
+        .replace(/^\s*[-•]\s*(?:âm thanh|audio|voice(?:over)?|giọng đọc)\b[^\r\n]*/im, ' ')
+        .replace(/\s+/g, ' ').trim();
+      document.getElementById('narration').value = speech;
+      document.getElementById('motionPrompt').value = cleanedMotion || 'A friendly character keeps an upright, balanced posture, gently shifts its weight, takes one small in-place step and returns to center, alternates hand gestures and small nods. The camera follows with a level horizon while clouds drift, foliage sways, and water ripples.';
+      status.textContent = 'Đã tách lời thoại và prompt chuyển động. Bạn có thể chỉnh từng phần.';
+      status.classList.remove('error');
+    }
+    document.getElementById('splitPrompt').addEventListener('click', splitPromptFromText);
+
+    function showImage(file) {
+      if (!file) return;
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = 'block';
+      uploadCopy.style.display = 'none';
+    }
+    imageInput.addEventListener('change', () => showImage(imageInput.files[0]));
+    sceneInput.addEventListener('change', () => {
+      const file = sceneInput.files[0];
+      if (!file) { scenePreview.style.display = 'none'; scenePreview.removeAttribute('src'); return; }
+      scenePreview.src = URL.createObjectURL(file);
+      scenePreview.style.display = 'block';
+    });
+    characterScale.addEventListener('input', () => {
+      characterScaleValue.textContent = `${characterScale.value}%`;
+    });
+    for (const eventName of ['dragenter', 'dragover']) dropzone.addEventListener(eventName, e => { e.preventDefault(); dropzone.classList.add('drag'); });
+    for (const eventName of ['dragleave', 'drop']) dropzone.addEventListener(eventName, e => { e.preventDefault(); dropzone.classList.remove('drag'); });
+    dropzone.addEventListener('drop', e => {
+      const file = e.dataTransfer.files[0];
+      if (file) { imageInput.files = e.dataTransfer.files; showImage(file); }
+    });
+
+    async function refreshStatus() {
+      const list = document.getElementById('componentList');
+      try {
+        const response = await fetch('/api/status');
+        const data = await response.json();
+        list.replaceChildren();
+        for (const component of (data.components || [])) {
+          const row = document.createElement('div'); row.className = 'component';
+          const name = document.createElement('strong'); name.textContent = component.name;
+          const detail = document.createElement('span'); detail.className = component.state; detail.textContent = component.state === 'ready' ? 'Sẵn sàng' : component.state === 'missing' ? component.detail : 'Tải lần đầu'; detail.title = component.detail;
+          row.append(name, detail); list.append(row);
+        }
+        renderButton.disabled = !data.can_render;
+        if (!data.can_render) {
+          notice.textContent = 'Cần cài đặt thêm model hoặc FFmpeg. Xem các mục màu cam trong danh sách và hướng dẫn README.md.';
+          notice.style.display = 'block';
+        } else if (!jobCard.dataset.failed) {
+          notice.style.display = 'none';
+        }
+      } catch (error) {
+        list.textContent = 'Không kết nối được với app local.';
+        renderButton.disabled = true;
+      }
+    }
+    document.getElementById('refreshStatus').addEventListener('click', refreshStatus);
+
+    function setFlow(stage, done = false) {
+      const order = ['voice', 'video', 'lipsync', 'mux'];
+      const index = order.indexOf(stage);
+      for (const [i, name] of order.entries()) {
+        const row = document.querySelector(`[data-stage="${name}"]`);
+        row.classList.toggle('active', i === index && !done);
+        row.classList.toggle('done', i < index || done);
+        row.querySelector('.flow-tag').textContent = i < index || done ? 'Hoàn tất' : row.dataset.tag || ['Giọng Việt', 'RTX 4060', 'Lip-sync', 'CPU'][i];
+      }
+    }
+    function stageKey(stage) {
+      if (stage.includes('Tạo giọng')) return 'voice';
+      if (stage.includes('Ghép ảnh nhân vật')) return 'video';
+      if (stage.includes('Tạo video')) return 'video';
+      if (stage.includes('Khớp môi')) return 'lipsync';
+      if (stage.includes('Đóng gói')) return 'mux';
+      return 'voice';
+    }
+    function updateJob(data) {
+      jobCard.style.display = 'block';
+      document.getElementById('jobTitle').textContent = data.status === 'error' ? 'Không thể tạo video' : data.status === 'complete' ? 'Đã dựng xong' : 'Đang dựng video';
+      const state = document.getElementById('jobState');
+      state.textContent = data.stage || 'Đang xử lý';
+      state.classList.toggle('error', data.status === 'error');
+      const value = data.progress || 0;
+      document.getElementById('percent').textContent = `${value}%`;
+      document.getElementById('progressFill').style.width = `${value}%`;
+      const message = document.getElementById('jobMessage');
+      message.textContent = data.message || '';
+      message.classList.toggle('error', data.status === 'error');
+      document.getElementById('logs').textContent = (data.logs || []).join('\n');
+      const logBox = document.getElementById('logs'); logBox.scrollTop = logBox.scrollHeight;
+      if (data.status === 'complete') {
+        setFlow('mux', true);
+        const videoUrl = `/api/jobs/${data.id}/video`;
+        document.getElementById('resultVideo').src = videoUrl;
+        document.getElementById('downloadVideo').href = videoUrl;
+        document.getElementById('downloadAudio').href = `/api/jobs/${data.id}/audio`;
+        resultCard.style.display = 'block';
+        renderButton.disabled = false;
+      } else if (data.status === 'error') {
+        jobCard.dataset.failed = 'true'; renderButton.disabled = false;
+      } else {
+        setFlow(stageKey(data.stage || ''));
+      }
+    }
+    async function poll(id) {
+      try {
+        const response = await fetch(`/api/jobs/${id}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || 'Không lấy được trạng thái job.');
+        updateJob(data);
+        if (data.status === 'running' || data.status === 'queued') pollTimer = setTimeout(() => poll(id), 1600);
+      } catch (error) {
+        document.getElementById('jobMessage').textContent = error.message;
+        document.getElementById('jobMessage').classList.add('error');
+      }
+    }
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      notice.style.display = 'none'; resultCard.style.display = 'none'; jobCard.style.display = 'block';
+      jobCard.dataset.failed = ''; renderButton.disabled = true;
+      document.getElementById('jobTitle').textContent = 'Đang đưa vào hàng đợi';
+      document.getElementById('jobState').textContent = 'Đang khởi tạo';
+      document.getElementById('jobMessage').textContent = '';
+      document.getElementById('logs').textContent = '';
+      document.getElementById('progressFill').style.width = '2%';
+      document.getElementById('percent').textContent = '2%';
+      const body = new FormData(form);
+      try {
+        const response = await fetch('/api/render', { method:'POST', body });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || 'Không thể bắt đầu dựng video.');
+        if (pollTimer) clearTimeout(pollTimer);
+        poll(data.job.id);
+      } catch (error) {
+        document.getElementById('jobTitle').textContent = 'Chưa thể chạy pipeline';
+        document.getElementById('jobState').textContent = 'Cần xử lý cấu hình';
+        document.getElementById('jobMessage').textContent = error.message;
+        document.getElementById('jobMessage').classList.add('error');
+        renderButton.disabled = false;
+      }
+    });
+    refreshStatus();
+  </script>
+</body>
+</html>
